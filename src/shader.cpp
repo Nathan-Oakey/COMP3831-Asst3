@@ -1,5 +1,6 @@
 #include "shader.h"
 
+#include <glm/gtc/type_ptr.hpp>
 #include <fstream>
 #include <sstream>
 #include <iostream>
@@ -75,3 +76,14 @@ unsigned int Shader::compileShader(const char* source, GLenum type) {
 void Shader::use() const {
     glUseProgram(ID);
 }
+
+void Shader::setMat4(const string &name, const glm::mat4 &mat) const {
+    glUniformMatrix4fv(
+        glGetUniformLocation(ID, name.c_str()),
+        1,
+        GL_FALSE,
+        glm::value_ptr(mat)
+    );
+}
+
+
