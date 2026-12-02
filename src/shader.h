@@ -1,7 +1,7 @@
 #pragma once
 
 #include <glad/glad.h> 
-
+#include <glm/glm.hpp>
 #include <string>
 
 class Shader {
@@ -11,6 +11,8 @@ class Shader {
         Shader(const char* vertexPath, const char* fragmentPath);
 
         void use() const;
+
+        void setMat4(const std::string &name, const glm::mat4 &mat);
 
     private: 
         std::string loadFile(const char* path);
