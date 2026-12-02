@@ -3,7 +3,6 @@
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/type_ptr.hpp>
 
 #include "shader.h"
 
@@ -11,14 +10,56 @@
 
 using namespace std;
 
-// Triangle vertex positions
+// Cube vertex positions
 float vertices[] = {
-    // x      y      z
-    -0.5f, -0.5f, 0.0f,
-     0.5f, -0.5f, 0.0f,
-     0.0f,  0.5f, 0.0f
-};
+    // Back face
+    -0.5f, -0.5f, -0.5f,
+     0.5f,  0.5f, -0.5f,
+     0.5f, -0.5f, -0.5f,
+     0.5f,  0.5f, -0.5f,
+    -0.5f, -0.5f, -0.5f,
+    -0.5f,  0.5f, -0.5f,
 
+    // Front face
+    -0.5f, -0.5f,  0.5f,
+     0.5f, -0.5f,  0.5f,
+     0.5f,  0.5f,  0.5f,
+     0.5f,  0.5f,  0.5f,
+    -0.5f,  0.5f,  0.5f,
+    -0.5f, -0.5f,  0.5f,
+
+    // Left face
+    -0.5f,  0.5f,  0.5f,
+    -0.5f,  0.5f, -0.5f,
+    -0.5f, -0.5f, -0.5f,
+    -0.5f, -0.5f, -0.5f,
+    -0.5f, -0.5f,  0.5f,
+    -0.5f,  0.5f,  0.5f,
+
+    // Right face
+     0.5f,  0.5f,  0.5f,
+     0.5f, -0.5f, -0.5f,
+     0.5f,  0.5f, -0.5f,
+     0.5f, -0.5f, -0.5f,
+     0.5f,  0.5f,  0.5f,
+     0.5f, -0.5f,  0.5f,
+
+    // Bottom face
+    -0.5f, -0.5f, -0.5f,
+     0.5f, -0.5f, -0.5f,
+     0.5f, -0.5f,  0.5f,
+     0.5f, -0.5f,  0.5f,
+    -0.5f, -0.5f,  0.5f,
+    -0.5f, -0.5f, -0.5f,
+
+    // Top face
+    -0.5f,  0.5f, -0.5f,
+     0.5f,  0.5f,  0.5f,
+     0.5f,  0.5f, -0.5f,
+     0.5f,  0.5f,  0.5f,
+    -0.5f,  0.5f, -0.5f,
+    -0.5f,  0.5f,  0.5f
+};
 
 int main() {
     if (!glfwInit()) {
@@ -47,6 +88,12 @@ int main() {
         glfwTerminate();
         return -1;
     }
+
+    glEnable(GL_DEPTH_TEST);
+
+    int width, height; 
+    glfwGetFramebufferSize(window, &width, &height);
+    glViewport(0, 0, width, height);
 
     cout << "OpenGL Version: " << glGetString(GL_VERSION) << "\n";
 
@@ -83,14 +130,50 @@ int main() {
 
     glEnableVertexAttribArray(0);
 
+    // Camera View Matrix
+    glm::mat4 view = glm::lookAt(
+        glm::vec3(0.0f, 0.0f, 3.0f),
+        glm::vec3(0.0f, 0.0f, 0.0f),
+        glm::vec3(0.0f, 1.0f, 0.0f)
+    );
+
 
     while (!glfwWindowShouldClose(window)) {
         // Clear screen
         glClearColor(0.025f, 0.025f, 0.06f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        // Draw triangle
+        // Draw cube
         shader.use();
+
+        float time = static_cast<float>(glfwGetTime());
+
+        glm::mat4 model = glm::mat4(1.0f);
+        
+        model = glm::rotate(
+            model,
+            time * glm::radians(50.0f),
+            glm::vec3(0.5f, 1.0f, 0.0f)
+        );
+
+        // Perspective Projection
+        glfwGetFramebufferSize(window, &width, &height);
+
+        if (height == 0) {
+            glfwPollEvents();
+            continue;
+        }
+
+        glm::mat4 projcetion = glm::perspective(
+            glm::radians(45.0f),
+            static_cast<float>(width) / height,
+            0.1f,
+            100.0f
+        );
+
+        shader.setMat4("model", model);
+        shader.setMat4("view", view);
+        shader.setMat4("Projection", projcetion);
 
         glBindVertexArray(VAO);
         glDrawArrays(GL_TRIANGLES, 0, 3);
