@@ -1,10 +1,21 @@
 #include <glad/glad.h> 
-#define GLFW_INCLUDE_NODE
+#define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>
+
+#include "shader.h"
 
 #include <iostream>
 
 using namespace std;
+
+// Triangle vertex positions
+float vertices[] = {
+    // x      y      z
+    -0.5f, -0.5f, 0.0f,
+     0.5f, -0.5f, 0.0f,
+     0.0f,  0.5f, 0.0f
+};
+
 
 int main() {
     if (!glfwInit()) {
@@ -36,13 +47,58 @@ int main() {
 
     cout << "OpenGL Version: " << glGetString(GL_VERSION) << "\n";
 
+    // Create shader program
+    Shader shader(
+        "shaders/basic.vert",
+        "shaders/basic.frag"
+    );
+    
+    // Create and bind VAO and VBO
+    unsigned int VAO, VBO;
+
+    glGenVertexArrays(1, &VAO);
+    glGenBuffers(1, &VBO);
+
+    glBindVertexArray(VAO);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    glBufferData(
+        GL_ARRAY_BUFFER, 
+        sizeof(vertices),
+        vertices,
+        GL_STATIC_DRAW
+    );
+
+    // Describe vertex data
+    glVertexAttribPointer(
+        0, 
+        3, 
+        GL_FLOAT,
+        GL_FALSE,
+        3 * sizeof(float),
+        (void*)0
+    );
+
+    glEnableVertexAttribArray(0);
+
+
     while (!glfwWindowShouldClose(window)) {
+        // Clear screen
         glClearColor(0.025f, 0.025f, 0.06f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
+
+        // Draw triangle
+        shader.use();
+
+        glBindVertexArray(VAO);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
 
         glfwSwapBuffers(window);
         glfwPollEvents();
     }
+
+    // Cleanup
+    glDeleteVertexArrays(1, &VAO);
+    glDeleteBuffers(1, &VBO);
 
     glfwDestroyWindow(window);
     glfwTerminate();
