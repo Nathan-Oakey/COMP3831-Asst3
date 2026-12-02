@@ -1,0 +1,77 @@
+#include "shader.h"
+
+#include <fstream>
+#include <sstream>
+#include <iostream>
+
+using namespace std;
+
+Shader::Shader(const char* vertexPath, const char* fragmentPath) {
+    // Load shader source files 
+    string vertexCode = loadFile(vertexPath);
+    string fragmentCode = loadFile(fragmentPath);
+
+    // Compile individual shaders
+    unsigned int vertex = compileShader(vertexCode.c_str(), GL_VERTEX_SHADER);
+    unsigned int fragment = compileShader(fragmentCode.c_str(), GL_FRAGMENT_SHADER);
+
+    // Create shader program
+    ID = glCreateProgram();
+
+    glAttachShader(ID, vertex);
+    glAttachShader(ID, fragment);
+
+    glLinkProgram(ID);
+
+    // Check for linking error
+    int success;
+    char infolog[512];
+
+    glGetProgramiv(ID, GL_LINK_STATUS, &success);
+
+    if (!success) {
+        glGetProgramInfoLog(ID, 512, nullptr, infolog);
+        cerr << "Shader linking failed:\n" << infolog << "\n";
+    }
+
+    // Individual shaders are no longer needed
+    glDeleteShader(vertex);
+    glDeleteShader(fragment);
+}
+
+string Shader::loadFile(const char* path) {
+    ifstream file(path);
+    
+    if (!file.is_open()) {
+        cerr << "Failed to open shader: " << path << "\n";
+        return "";
+    }
+
+    stringstream buffer;
+    buffer << file.rdbuf();
+
+    return buffer.str();
+}
+
+unsigned int Shader::compileShader(const char* source, GLenum type) {
+    unsigned int shader = glCreateShader(type);
+
+    glShaderSource(shader, 1, &source, nullptr);
+    glCompileShader(shader);
+
+    int success;
+    char infolog[512];
+
+    glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
+
+    if (!success) {
+        glGetShaderInfoLog(shader, 512, nullptr, infolog);
+        cerr << "Shader compilation failed:\n" << infolog << "\n";
+    }
+
+    return shader;
+}
+
+void Shader::use() const {
+    glUseProgram(ID);
+}

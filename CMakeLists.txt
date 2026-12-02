@@ -16,6 +16,7 @@ find_package(glfw3 REQUIRED)
 
 add_executable(OpenGLParkour
     src/main.cpp
+    src/shader.cpp
 )
 
 target_link_libraries(OpenGLParkour PRIVATE
