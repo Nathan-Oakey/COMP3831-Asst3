@@ -1,0 +1,24 @@
+cmake_minimum_required(VERSION 4.5)
+
+project(OpenGLParkour LANGUAGES C CXX)
+
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+add_library(glad
+    dependencies/glad/src/glad.c
+)
+
+target_include_directories(glad PUBLIC
+    dependencies/glad/include
+)
+
+find_package(glfw3 REQUIRED)
+
+add_executable(OpenGLParkour
+    src/main.cpp
+)
+
+target_link_libraries(OpenGLParkour PRIVATE
+    glad
+    glfw
+)
