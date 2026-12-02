@@ -1,0 +1,19 @@
+#pragma once
+
+#include <glad/glad.h>
+#include <glm/glm.hpp>
+#include <vector>
+
+class Mesh {
+public:
+    Mesh(const std::vector<glm::vec3> &vertices);
+    ~Mesh();
+
+    void draw() const;
+
+private:
+    unsigned int VAO;
+    unsigned int VBO;
+    unsigned int vertexCount;
+};
+
