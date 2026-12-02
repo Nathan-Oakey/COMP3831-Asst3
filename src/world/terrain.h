@@ -8,12 +8,12 @@ public:
     Terrain();
 
     void render(
-        const Shader &shader,
-        const glm::mat4 &view,
-        const glm::mat4 &projection
+        const Shader& shader,
+        const glm::mat4& view,
+        const glm::mat4& projection
     );
 
 private:
-    Mesh *mesh;
+    std::unique_ptr<Mesh> mesh;
     void generateTerrain();
 };

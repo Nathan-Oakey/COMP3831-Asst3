@@ -6,10 +6,13 @@
 
 class Mesh {
 public:
-    Mesh(const std::vector<glm::vec3> &vertices);
+    Mesh(const std::vector<glm::vec3>& vertices);
     ~Mesh();
 
     void draw() const;
+
+    Mesh(const Mesh&) = delete;
+    Mesh &operator=(const Mesh&) = delete;
 
 private:
     unsigned int VAO;
