@@ -164,7 +164,7 @@ int main() {
             continue;
         }
 
-        glm::mat4 projcetion = glm::perspective(
+        glm::mat4 projection = glm::perspective(
             glm::radians(45.0f),
             static_cast<float>(width) / height,
             0.1f,
@@ -173,10 +173,10 @@ int main() {
 
         shader.setMat4("model", model);
         shader.setMat4("view", view);
-        shader.setMat4("Projection", projcetion);
+        shader.setMat4("projection", projection);
 
         glBindVertexArray(VAO);
-        glDrawArrays(GL_TRIANGLES, 0, 3);
+        glDrawArrays(GL_TRIANGLES, 0, 36);
 
         glfwSwapBuffers(window);
         glfwPollEvents();

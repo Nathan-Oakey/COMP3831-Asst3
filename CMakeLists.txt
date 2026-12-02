@@ -13,6 +13,7 @@ target_include_directories(glad PUBLIC
 )
 
 find_package(glfw3 REQUIRED)
+find_package(glm CONFIG REQUIRED)
 
 add_executable(OpenGLParkour
     src/main.cpp
@@ -22,4 +23,5 @@ add_executable(OpenGLParkour
 target_link_libraries(OpenGLParkour PRIVATE
     glad
     glfw
+    glm::glm
 )
