@@ -17,7 +17,7 @@ find_package(glm CONFIG REQUIRED)
 
 add_executable(OpenGLParkour
     src/main.cpp
-    src/shader.cpp
+    src/graphics/shader.cpp
 )
 
 target_link_libraries(OpenGLParkour PRIVATE
