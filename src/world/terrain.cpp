@@ -33,15 +33,15 @@ void Terrain::generateTerrain() {
             glm::vec3 p01(x0, height, z1);
             glm::vec3 p11(x1, height, z1);
 
-            // First Triangle
+            // First triangle
             vertices.push_back(p00);
-            vertices.push_back(p01);
             vertices.push_back(p10);
+            vertices.push_back(p01);
 
-            // Second Triangle
+            // Second triangle
             vertices.push_back(p10);
-            vertices.push_back(p01);
             vertices.push_back(p11);
+            vertices.push_back(p01);
         }
     }
 
