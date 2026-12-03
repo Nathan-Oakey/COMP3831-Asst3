@@ -8,6 +8,8 @@ Mesh::Mesh(const std::vector<glm::vec3> &vertices)
 
     glBindVertexArray(VAO);
 
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+
     glBufferData(
         GL_ARRAY_BUFFER,
         vertices.size() * sizeof(glm::vec3),
