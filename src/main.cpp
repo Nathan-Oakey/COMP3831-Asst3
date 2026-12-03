@@ -53,6 +53,11 @@ int main() {
         "shaders/basic.frag"
     );
 
+    Shader wireframe(
+        "shaders/basic.vert",
+        "shaders/wireframe.frag"
+    );
+
     Terrain terrain;
 
     // Camera View Matrix
@@ -82,7 +87,7 @@ int main() {
             100.0f
         );
 
-        terrain.render(shader, view, projection);
+        terrain.render(shader, wireframe, view, projection);
 
         glfwSwapBuffers(window);
         glfwPollEvents();

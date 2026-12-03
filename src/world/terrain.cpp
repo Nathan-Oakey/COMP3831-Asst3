@@ -1,6 +1,9 @@
 #include "terrain.h"
 
 #include <vector>
+#include <cmath>
+#include <cstdint>
+
 
 Terrain::Terrain() {
     generateTerrain();
@@ -48,7 +51,7 @@ void Terrain::generateTerrain() {
     mesh = std::make_unique<Mesh>(vertices);
 }
 
-void Terrain::render(const Shader& shader, const glm::mat4& view, const glm::mat4& projection) {
+void Terrain::render(const Shader& shader, const Shader& wireframe, const glm::mat4& view, const glm::mat4& projection) {
     shader.use();
 
     glm::mat4 model(1.0f);
@@ -58,4 +61,18 @@ void Terrain::render(const Shader& shader, const glm::mat4& view, const glm::mat
     shader.setMat4("projection", projection);
 
     mesh->draw();
+
+    wireframe.use();
+    wireframe.setMat4("model", model);
+    wireframe.setMat4("view", view);
+    wireframe.setMat4("projection", projection);
+
+    glEnable(GL_POLYGON_OFFSET_LINE);
+    glPolygonOffset(-1.0f, -1.0f);
+
+    glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    mesh->draw();
+
+    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+    glDisable(GL_POLYGON_OFFSET_LINE);
 }
