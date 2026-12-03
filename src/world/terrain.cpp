@@ -4,6 +4,94 @@
 #include <cmath>
 #include <cstdint>
 
+namespace {
+
+    // Smooth interpolation curve
+    float fade(float t) {
+        return t * t * t * (t * (t * 6.0f - 15.0f) + 10.0f);
+    }
+
+    float lerp(float a, float b, float t) {
+        return a + t * (b - a);
+    }
+
+    // Generate a deterministic pseudo-random gradient direction.
+    glm::vec2 gradient(int x, int z) {
+        static const glm::vec2 gradients[] = {
+            { 1.0f,  0.0f},
+            {-1.0f,  0.0f},
+            { 0.0f,  1.0f},
+            { 0.0f, -1.0f},
+            { 0.707f,  0.707f},
+            {-0.707f,  0.707f},
+            { 0.707f, -0.707f},
+            {-0.707f, -0.707f}
+        };
+
+        uint32_t hash =
+            static_cast<uint32_t>(x) * 374761393u +
+            static_cast<uint32_t>(z) * 668265263u;
+
+        hash = (hash ^ (hash >> 13)) * 1274126177u;
+        hash ^= hash >> 16;
+
+        return gradients[hash % 8];
+    }
+
+    // 2D gradient noise
+    float noise(float x, float z) {
+        int x0 = static_cast<int>(std::floor(x));
+        int z0 = static_cast<int>(std::floor(z));
+
+        int x1 = x0 + 1;
+        int z1 = z0 + 1;
+
+        float dx = x - x0;
+        float dz = z - z0;
+
+        float n00 = glm::dot(gradient(x0, z0), glm::vec2(dx, dz));
+        float n10 = glm::dot(gradient(x1, z0), glm::vec2(dx - 1, dz));
+        float n01 = glm::dot(gradient(x0, z1), glm::vec2(dx, dz - 1));
+        float n11 = glm::dot(gradient(x1, z1), glm::vec2(dx - 1, dz - 1));
+
+        float u = fade(dx);
+        float v = fade(dz);
+
+        return lerp(
+            lerp(n00, n10, u),
+            lerp(n01, n11, u),
+            v
+        );
+    }
+
+    // Fractal Brownian Motion
+    float fbm(float x, float z) {
+        float total = 0.0f;
+        float amplitude = 1.0f;
+        float frequency = 1.0f;
+        float maxAmplitude = 0.0f;
+
+        constexpr int octaves = 5;
+
+        for (int i = 0; i < octaves; i++) {
+            total += noise(x * frequency, z * frequency) * amplitude;
+
+            maxAmplitude += amplitude;
+
+            amplitude *= 0.5f;
+            frequency *= 2.0f;
+        }
+
+        return total / maxAmplitude;
+    }
+
+    float terrainHeight(float x, float z) {
+        constexpr float noiseScale = 0.04f;
+        constexpr float heightScale = 5.0f;
+
+        return fbm(x * noiseScale, z * noiseScale) * heightScale;
+    }
+}
 
 Terrain::Terrain() {
     generateTerrain();
@@ -13,7 +101,6 @@ void Terrain::generateTerrain() {
     constexpr int resolution = 50;
     constexpr float width = 50.0f;
     constexpr float depth = 50.0f;
-    constexpr float height = -2.0f;
 
     std::vector<glm::vec3> vertices;
 
@@ -31,10 +118,10 @@ void Terrain::generateTerrain() {
             float z1 = z0 + cellDepth;
 
             // Four corners of the current cell.
-            glm::vec3 p00(x0, height, z0);
-            glm::vec3 p10(x1, height, z0);
-            glm::vec3 p01(x0, height, z1);
-            glm::vec3 p11(x1, height, z1);
+            glm::vec3 p00(x0, terrainHeight(x0, z0), z0);
+            glm::vec3 p10(x1, terrainHeight(x1, z0), z0);
+            glm::vec3 p01(x0, terrainHeight(x0, z1), z1);
+            glm::vec3 p11(x1, terrainHeight(x1, z1), z1);
 
             // First triangle
             vertices.push_back(p00);
