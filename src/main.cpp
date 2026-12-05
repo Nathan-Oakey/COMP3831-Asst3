@@ -6,6 +6,7 @@
 
 #include "graphics/shader.h"
 #include "world/terrain.h"
+#include "world/platform/platform.h"
 #include "player/camera.h"
 
 #include <iostream>
@@ -69,6 +70,12 @@ int main() {
 
     Camera camera(glm::vec3(0.0f, 8.0f, 15.0f));
 
+    vector<Platform> platforms;
+
+    platforms.emplace_back(glm::vec3(0.0f, 1.0f, -5.0f), 5.0f, 5.0f, 0.5f);
+    platforms.emplace_back(glm::vec3(3.0f, 2.0f, -12.0f), 4.0f, 4.0f, 0.5f);
+    platforms.emplace_back(glm::vec3(-2.0f, 3.5f, -19.0f), 3.0f, 3.0f, 0.5f);
+
     glfwSetWindowUserPointer(window, &camera);
 
     glfwSetCursorPosCallback(window, mouseCallback);
@@ -109,6 +116,8 @@ int main() {
         camera.processKeyboard(window, deltaTime);
 
         terrain.render(shader, wireframe, view, projection);
+
+        for (Platform& platform : platforms) platform.render(shader, view, projection);
 
         glfwSwapBuffers(window);
         glfwPollEvents();
