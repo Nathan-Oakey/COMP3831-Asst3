@@ -117,7 +117,7 @@ int main() {
 
         terrain.render(shader, wireframe, view, projection);
 
-        for (Platform& platform : platforms) platform.render(shader, view, projection);
+        for (Platform& platform : platforms) platform.render(shader, wireframe,view, projection);
 
         glfwSwapBuffers(window);
         glfwPollEvents();
