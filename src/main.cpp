@@ -6,10 +6,19 @@
 
 #include "graphics/shader.h"
 #include "world/terrain.h"
+#include "player/camera.h"
 
 #include <iostream>
 
 using namespace std;
+
+void mouseCallback(GLFWwindow* window, double xpos, double ypos) {
+    Camera* camera = static_cast<Camera*>(glfwGetWindowUserPointer(window));
+
+    if (camera) {
+        camera->processMouseMovement(xpos, ypos);
+    }
+}
 
 int main() {
     if (!glfwInit()) {
@@ -45,8 +54,6 @@ int main() {
     glfwGetFramebufferSize(window, &width, &height);
     glViewport(0, 0, width, height);
 
-    cout << "OpenGL Version: " << glGetString(GL_VERSION) << "\n";
-
     // Create shader program
     Shader shader(
         "shaders/basic.vert",
@@ -60,12 +67,16 @@ int main() {
 
     Terrain terrain;
 
-    // Camera View Matrix
-    glm::mat4 view = glm::lookAt(
-        glm::vec3(0.0f, 8.0f, 15.0f),
-        glm::vec3(0.0f, -2.0f, 0.0f),
-        glm::vec3(0.0f, 1.0f, 0.0f)
-    );
+    Camera camera(glm::vec3(0.0f, 8.0f, 15.0f));
+
+    glfwSetWindowUserPointer(window, &camera);
+
+    glfwSetCursorPosCallback(window, mouseCallback);
+
+    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+
+    float deltaTime = 0.0f;
+    float lastFrame = 0.0f;
 
     while (!glfwWindowShouldClose(window)) {
         // Clear screen
@@ -80,12 +91,22 @@ int main() {
             continue;
         }
 
+        // Camera View Matrix
+        glm::mat4 view = camera.getViewMatrix();
+
         glm::mat4 projection = glm::perspective(
             glm::radians(45.0f),
             static_cast<float>(width) / height,
             0.1f,
             100.0f
         );
+
+        float currentFrame = static_cast<float>(glfwGetTime());
+
+        deltaTime = currentFrame - lastFrame;
+        lastFrame = currentFrame;
+
+        camera.processKeyboard(window, deltaTime);
 
         terrain.render(shader, wireframe, view, projection);
 
