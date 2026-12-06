@@ -25,6 +25,7 @@ add_executable(OpenGLParkour
     src/world/terrain.cpp
     src/world/platform/platform.cpp
     src/player/camera.cpp
+    src/player/player.cpp
 )
 
 target_include_directories(OpenGLParkour PRIVATE
