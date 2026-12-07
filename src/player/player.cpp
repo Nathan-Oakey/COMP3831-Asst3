@@ -12,30 +12,36 @@ Player::Player(glm::vec3 position)
     jumpStrength(8.0f),
     gravity(20.0f),
     acceleration(20.0f),
-    friction(8.0f),
+    friction(30.0f),
     maxSpeed(12.0f),
     grounded(false) 
 {
 }
 
-void Player::update(GLFWwindow* window, float deltaTime) {
+void Player::update(
+    GLFWwindow* window, 
+    float deltaTime,
+    glm::vec3 cameraForward,
+    glm::vec3 cameraRight
+) {
     glm::vec3 movement(0.0f);
 
     // Horizontal movement
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) movement.z -= 1.0f;
 
-    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) movement.z += 1.0f; 
+    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) movement.z += 1.0f;
 
     if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) movement.x -= 1.0f;
 
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) movement.x += 1.0f;
 
-    if (glm::length(movement)> 0.0f) {
+    // Convert input into camera-relative movement
+    if (glm::length(movement) > 0.0f) {
         movement = glm::normalize(movement);
-        
-        // Accelerate in the direction of input
-        velocity.x += movement.x * acceleration * deltaTime;
-        velocity.z += movement.z * acceleration * deltaTime;
+
+        glm::vec3 direction = cameraRight * movement.x - cameraForward * movement.z;
+
+        velocity += direction * acceleration * deltaTime;
     } else {
         // Apply friction when no movement keys are pressed
         glm::vec2 horizontalVelocity(velocity.x, velocity.z);

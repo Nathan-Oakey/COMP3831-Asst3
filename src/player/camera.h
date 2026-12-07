@@ -22,6 +22,9 @@ public:
 
     void setPosition(glm::vec3 position);
 
+    glm::vec3 getForward() const;
+    glm::vec3 getRight() const;
+
 private:
     // Camera position and orientation
     glm::vec3 position;

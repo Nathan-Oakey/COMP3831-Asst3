@@ -81,3 +81,12 @@ void Camera::updateCameraVectors() {
 void Camera::setPosition(glm::vec3 position) {
     this->position = position; 
 }
+
+glm::vec3 Camera::getForward() const {
+    glm::vec3 direction(front.x, 0.0f, front.z);
+    return glm::normalize(direction);
+}
+
+glm::vec3 Camera::getRight() const {
+    return glm::normalize(glm::cross(getForward(), worldUp));
+}

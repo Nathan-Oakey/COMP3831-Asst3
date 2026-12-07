@@ -10,7 +10,12 @@ class Player {
 public: 
     Player(glm::vec3 position);
 
-    void update(GLFWwindow* window, float deltaTime);
+    void update(
+        GLFWwindow* window, 
+        float deltaTime,
+        glm::vec3 cameraForward,
+        glm::vec3 cameraRight
+    );
 
     glm::vec3 getPosition() const;
 

@@ -107,7 +107,7 @@ int main() {
         deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
 
-        player.update(window, deltaTime);
+        player.update(window, deltaTime, camera.getForward(), camera.getRight());
 
         glm::vec3 cameraPosition = player.getPosition() + glm::vec3(0.0f, player.getHeight() * 0.9f, 0.0f);
 
@@ -126,11 +126,6 @@ int main() {
         static float speedTimer = 0.0f;
 
         speedTimer += deltaTime;
-
-        if (speedTimer >= 0.1f) {
-            cout << "Speed: " << player.getSpeed() << "\n";
-            speedTimer = 0.0f;
-        }
 
         terrain.render(shader, wireframe, view, projection);
 
