@@ -163,3 +163,7 @@ void Terrain::render(const Shader& shader, const Shader& wireframe, const glm::m
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
     glDisable(GL_POLYGON_OFFSET_LINE);
 }
+
+float Terrain::getHeightAt(float x, float z) const {
+    return terrainHeight(x, z);
+}

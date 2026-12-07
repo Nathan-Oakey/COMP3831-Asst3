@@ -7,6 +7,8 @@ class Terrain {
 public:
     Terrain();
 
+    float getHeightAt(float x, float z) const;
+
     void render(
         const Shader& shader,
         const Shader& wireframe,

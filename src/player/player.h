@@ -3,8 +3,9 @@
 #include <glad/glad.h>
 #define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>
-
 #include <glm/glm.hpp>
+
+#include <world/terrain.h>
 
 class Player {
 public: 
@@ -14,7 +15,8 @@ public:
         GLFWwindow* window, 
         float deltaTime,
         glm::vec3 cameraForward,
-        glm::vec3 cameraRight
+        glm::vec3 cameraRight,
+        const Terrain& terrain
     );
 
     glm::vec3 getPosition() const;

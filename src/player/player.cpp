@@ -22,7 +22,8 @@ void Player::update(
     GLFWwindow* window, 
     float deltaTime,
     glm::vec3 cameraForward,
-    glm::vec3 cameraRight
+    glm::vec3 cameraRight,
+    const Terrain& terrain
 ) {
     glm::vec3 movement(0.0f);
 
@@ -73,6 +74,25 @@ void Player::update(
     // Apply horizontal movement
     position.x += velocity.x * deltaTime;
     position.z += velocity.z * deltaTime;
+
+    // Apply gravity
+    if (!grounded) {
+        velocity.y -= gravity * deltaTime;
+    }
+
+    // Apply vertical movement
+    position.y += velocity.y * deltaTime;
+
+    // Check terrain collision
+    float groundHeight = terrain.getHeightAt(position.x, position.z);
+
+    if (position.y <= groundHeight) {
+        position.y = groundHeight;
+        velocity.y = 0.0f;
+        grounded = true;
+    } else {
+        grounded = false;
+    }
 }
 
 glm::vec3 Player::getPosition() const {
