@@ -105,8 +105,20 @@ void Platform::render(const Shader& shader, const Shader& wireframe, const glm::
 
 }
 
-glm::vec3 Platform::getPosition() {
+glm::vec3 Platform::getPosition() const {
     return position;
+}
+
+float Platform::getWidth() const {
+    return width;
+}
+
+float Platform::getHeight() const {
+    return height;
+}
+
+float Platform::getDepth() const {
+    return depth;
 }
 
 bool Platform::containsHorizontal(float x, float z) const {

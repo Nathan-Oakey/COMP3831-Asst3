@@ -23,7 +23,8 @@ void Player::update(
     float deltaTime,
     glm::vec3 cameraForward,
     glm::vec3 cameraRight,
-    const Terrain& terrain
+    const Terrain& terrain,
+    const std::vector<Platform>& platforms
 ) {
     glm::vec3 movement(0.0f);
 
@@ -82,6 +83,9 @@ void Player::update(
     position.x += velocity.x * deltaTime;
     position.z += velocity.z * deltaTime;
 
+    // Save previous vertical position
+    float previousY = position.y;
+
     // Apply gravity
     if (!grounded) {
         velocity.y -= gravity * deltaTime;
@@ -90,15 +94,40 @@ void Player::update(
     // Apply vertical movement
     position.y += velocity.y * deltaTime;
 
-    // Check terrain collision
+    // Assume player is airborn until collision is found
+    grounded = false;
+
+    // Terrain collision
     float groundHeight = terrain.getHeightAt(position.x, position.z);
 
     if (position.y <= groundHeight) {
         position.y = groundHeight;
         velocity.y = 0.0f;
         grounded = true;
-    } else {
-        grounded = false;
+    }
+
+    // Platform collision
+    if (velocity.y <= 0.0f) {
+        for (const Platform& platform : platforms) {
+            glm::vec3 platformPosition = platform.getPosition();
+
+            float platformTop = platformPosition.y + platform.getHeight() / 2.0f;
+
+            bool overlapsX = position.x + width / 2.0f > platformPosition.x - platform.getWidth() / 2.0f
+                          && position.x - width / 2.0f < platformPosition.x + platform.getWidth() / 2.0f;
+
+            bool overlapsZ = position.z + depth / 2.0f > platformPosition.z - platform.getDepth() / 2.0f
+                          && position.z - depth / 2.0f < platformPosition.z + platform.getDepth() / 2.0f;
+
+            bool crossedTop = previousY >= platformTop && position.y <= platformTop;
+
+            if (overlapsX && overlapsZ && crossedTop) {
+                position.y = platformTop;
+                velocity.y = 0.0f;
+                grounded = true;
+                break;
+            }
+        }
     }
 }
 

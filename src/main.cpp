@@ -107,7 +107,7 @@ int main() {
         deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
 
-        player.update(window, deltaTime, camera.getForward(), camera.getRight(), terrain);
+        player.update(window, deltaTime, camera.getForward(), camera.getRight(), terrain, platforms);
 
         glm::vec3 cameraPosition = player.getPosition() + glm::vec3(0.0f, player.getHeight() * 0.9f, 0.0f);
 

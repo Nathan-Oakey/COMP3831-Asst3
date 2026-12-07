@@ -13,6 +13,9 @@ public:
     void render(const Shader& shader, const Shader& wireframe, const glm::mat4& view, const glm::mat4& projection);
 
     glm::vec3 getPosition() const;
+    float getWidth() const;
+    float getHeight() const;
+    float getDepth() const;
     
     bool containsHorizontal(float x, float z) const;
 

@@ -18,7 +18,7 @@ public:
         glm::vec3 cameraForward,
         glm::vec3 cameraRight,
         const Terrain& terrain,
-        const Platform& platform
+        const std::vector<Platform>& platforms
     );
 
     glm::vec3 getPosition() const;
