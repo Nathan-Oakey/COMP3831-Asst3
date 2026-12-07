@@ -36,6 +36,13 @@ void Player::update(
 
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) movement.x += 1.0f;
 
+    // Jump 
+    if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS && grounded) {
+        velocity.y = jumpStrength;
+        grounded = false;
+    }
+
+
     // Convert input into camera-relative movement
     if (glm::length(movement) > 0.0f) {
         movement = glm::normalize(movement);
