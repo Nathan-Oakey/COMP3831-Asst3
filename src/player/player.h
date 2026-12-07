@@ -5,6 +5,7 @@
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
 
+#include <world/platform.h>
 #include <world/terrain.h>
 
 class Player {
@@ -16,7 +17,8 @@ public:
         float deltaTime,
         glm::vec3 cameraForward,
         glm::vec3 cameraRight,
-        const Terrain& terrain
+        const Terrain& terrain,
+        const Platform& platform
     );
 
     glm::vec3 getPosition() const;

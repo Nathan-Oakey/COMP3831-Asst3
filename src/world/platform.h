@@ -12,6 +12,10 @@ public:
 
     void render(const Shader& shader, const Shader& wireframe, const glm::mat4& view, const glm::mat4& projection);
 
+    glm::vec3 getPosition() const;
+    
+    bool containsHorizontal(float x, float z) const;
+
 private:
     glm::vec3 position;
     float width;

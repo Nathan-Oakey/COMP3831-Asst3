@@ -6,7 +6,7 @@
 
 #include "graphics/shader.h"
 #include "world/terrain.h"
-#include "world/platform/platform.h"
+#include "world/platform.h"
 #include "player/camera.h"
 #include "player/player.h"
 

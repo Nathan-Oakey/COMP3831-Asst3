@@ -104,3 +104,14 @@ void Platform::render(const Shader& shader, const Shader& wireframe, const glm::
     glDisable(GL_POLYGON_OFFSET_LINE);
 
 }
+
+glm::vec3 Platform::getPosition() {
+    return position;
+}
+
+bool Platform::containsHorizontal(float x, float z) const {
+    return x >= position.x - width / 2.0f
+        && x <= position.x + width / 2.0f
+        && z >= position.z - depth / 2.0f
+        && z <= position.z + depth / 2.0f;
+}
