@@ -17,6 +17,6 @@ void main() {
 
     mat3 normalMatrix = mat3(transpose(inverse(model)));
     Normal = normalize(normalMatrix * aNormal);
-    
-    gl_Position = projection * view * model * vec4(aPos, 1.0);
+
+    gl_Position = projection * view * worldPosition;
 }

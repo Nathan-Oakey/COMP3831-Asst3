@@ -111,15 +111,11 @@ int main() {
 
         glm::vec3 cameraPosition = player.getPosition() + glm::vec3(0.0f, player.getHeight() * 0.9f, 0.0f);
 
-        shader.setVec3(
-            "lightDirection",
-            glm::vec3(-0.3f, -1.0f, -0.2f)
-        );
+        shader.use();
 
+        shader.setVec3("lightDirection", glm::vec3(-0.3f, -1.0f, -0.2f));
         shader.setVec3("lightColor", glm::vec3(0.8f, 0.9f, 1.0f));
-
         shader.setVec3("objectColor", glm::vec3(0.2f, 0.7f, 0.9f));
-
         shader.setVec3("viewPos", cameraPosition);
 
         shader.setFloat("ambientStrength", 0.2f);
