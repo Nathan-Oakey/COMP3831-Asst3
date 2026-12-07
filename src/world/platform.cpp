@@ -66,7 +66,27 @@ Platform::Platform(glm::vec3 position, float width, float depth, float height)
         {-0.5f, -0.5f,  0.5f}
     };
 
-    mesh = std::make_unique<Mesh>(vertices);
+    std::vector<glm::vec3> normals;
+
+    // Front face
+    for (int i = 0; i < 6; i++) normals.emplace_back(0.0f, 0.0f, 1.0f);
+
+    // Back face
+    for (int i = 0; i < 6; i++) normals.emplace_back(0.0f, 0.0f, -1.0f);
+
+    // Left face
+    for (int i = 0; i < 6; i++) normals.emplace_back(-1.0f, 0.0f, 0.0f);
+
+    // Right face
+    for (int i = 0; i < 6; i++) normals.emplace_back(1.0f, 0.0f, 0.0f);
+
+    // Top face
+    for (int i = 0; i < 6; i++) normals.emplace_back(0.0f, 1.0f, 0.0f);
+
+    // Bottom face
+    for (int i = 0; i < 6; i++) normals.emplace_back(0.0f, -1.0f, 0.0f);
+
+    mesh = std::make_unique<Mesh>(vertices, normals);
 }
 
 void Platform::render(const Shader& shader, const Shader& wireframe, const glm::mat4& view, const glm::mat4& projection) {

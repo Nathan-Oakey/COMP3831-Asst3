@@ -91,6 +91,23 @@ namespace {
 
         return fbm(x * noiseScale, z * noiseScale) * heightScale;
     }
+
+    glm::vec3 terrainNormal(float x, float z) {
+        constexpr float epsilon = 0.01f;
+
+        float left  = terrainHeight(x - epsilon, z);
+        float right = terrainHeight(x + epsilon, z);
+        float down  = terrainHeight(x, z - epsilon);
+        float up    = terrainHeight(x, z + epsilon);
+
+        glm::vec3 normal(
+            left - right,
+            2.0f * epsilon,
+            down - up
+        );
+
+        return glm::normalize(normal);
+    }
 }
 
 Terrain::Terrain() {
@@ -103,6 +120,7 @@ void Terrain::generateTerrain() {
     constexpr float depth = 50.0f;
 
     std::vector<glm::vec3> vertices;
+    std::vector<glm::vec3> normals;
 
     // Each cell contains two trianges (or six vertices)
     const float cellWidth = width / resolution;
@@ -117,25 +135,39 @@ void Terrain::generateTerrain() {
             float z0 = -depth / 2.0f + z * cellDepth;
             float z1 = z0 + cellDepth;
 
-            // Four corners of the current cell.
+            // Four corners of the current cell
             glm::vec3 p00(x0, terrainHeight(x0, z0), z0);
             glm::vec3 p10(x1, terrainHeight(x1, z0), z0);
             glm::vec3 p01(x0, terrainHeight(x0, z1), z1);
             glm::vec3 p11(x1, terrainHeight(x1, z1), z1);
+
+            // Four normals of the current cell
+            glm::vec3 n00 = terrainNormal(x0, z0);
+            glm::vec3 n10 = terrainNormal(x1, z0);
+            glm::vec3 n01 = terrainNormal(x0, z1);
+            glm::vec3 n11 = terrainNormal(x1, z1);
 
             // First triangle
             vertices.push_back(p00);
             vertices.push_back(p10);
             vertices.push_back(p01);
 
+            normals.push_back(n00);
+            normals.push_back(n10);
+            normals.push_back(n01);
+
             // Second triangle
             vertices.push_back(p10);
             vertices.push_back(p11);
             vertices.push_back(p01);
+            
+            normals.push_back(n10);
+            normals.push_back(n11);
+            normals.push_back(n01);
         }
     }
 
-    mesh = std::make_unique<Mesh>(vertices);
+    mesh = std::make_unique<Mesh>(vertices, normals);
 }
 
 void Terrain::render(const Shader& shader, const Shader& wireframe, const glm::mat4& view, const glm::mat4& projection) {
