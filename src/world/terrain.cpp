@@ -115,9 +115,9 @@ Terrain::Terrain() {
 }
 
 void Terrain::generateTerrain() {
-    constexpr int resolution = 50;
-    constexpr float width = 50.0f;
-    constexpr float depth = 50.0f;
+    constexpr int resolution = 100;
+    constexpr float width = 100.0f;
+    constexpr float depth = 100.0f;
 
     std::vector<glm::vec3> vertices;
     std::vector<glm::vec3> normals;

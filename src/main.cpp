@@ -7,6 +7,7 @@
 #include "graphics/shader.h"
 #include "world/terrain.h"
 #include "world/platform.h"
+#include "world/levelmanager/level.h"
 #include "player/camera.h"
 #include "player/player.h"
 
@@ -120,11 +121,7 @@ int main() {
 
     Player player(glm::vec3(0.0f, 0.0f, 15.0f));
 
-    vector<Platform> platforms;
-
-    platforms.emplace_back(glm::vec3(0.0f, 1.0f, -5.0f), 5.0f, 5.0f, 0.5f);
-    platforms.emplace_back(glm::vec3(3.0f, 2.0f, -12.0f), 4.0f, 4.0f, 0.5f);
-    platforms.emplace_back(glm::vec3(-2.0f, 3.0f, -19.0f), 3.0f, 3.0f, 0.5f);
+    Level level;
 
     glfwSetWindowUserPointer(window, &camera);
 
@@ -155,7 +152,7 @@ int main() {
         deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
 
-        player.update(window, deltaTime, camera.getForward(), camera.getRight(), terrain, platforms);
+        player.update(window, deltaTime, camera.getForward(), camera.getRight(), terrain, level.getPlatforms());
 
         float speedRatio = glm::clamp(player.getSpeed() / player.getMaxSpeed(), 0.0f, 1.0f);
 
@@ -196,8 +193,8 @@ int main() {
         // render terrain
         terrain.render(shader, wireframe, view, projection);
 
-        // render platforms
-        for (Platform& platform : platforms) platform.render(shader, wireframe,view, projection);
+        // render level
+        level.render(shader, wireframe, view, projection);
 
         // Speed effect
         glDisable(GL_DEPTH_TEST);

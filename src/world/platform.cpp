@@ -89,7 +89,7 @@ Platform::Platform(glm::vec3 position, float width, float depth, float height)
     mesh = std::make_unique<Mesh>(vertices, normals);
 }
 
-void Platform::render(const Shader& shader, const Shader& wireframe, const glm::mat4& view, const glm::mat4& projection) {
+void Platform::render(const Shader& shader, const Shader& wireframe, const glm::mat4& view, const glm::mat4& projection) const {
     // Position and scale the unit cube
     glm::mat4 model(1.0f);
 
