@@ -47,7 +47,7 @@ void Camera::processMouseMovement(double xpos, double ypos) {
     }
 
     double xOffset = xpos - lastX;
-    double yOffset = ypos - lastY;
+    double yOffset = lastY - ypos;
 
     lastX = xpos;
     lastY = ypos;
