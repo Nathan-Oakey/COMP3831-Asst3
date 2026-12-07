@@ -53,6 +53,9 @@ int main() {
     }
 
     glEnable(GL_DEPTH_TEST);
+    
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
     int width, height; 
     glfwGetFramebufferSize(window, &width, &height);
@@ -92,7 +95,6 @@ int main() {
         (void*)0
     );
     glEnableVertexAttribArray(0);
-
 
     glBindVertexArray(0);
 
@@ -168,10 +170,10 @@ int main() {
 
         shader.setVec3("lightDirection", glm::vec3(-0.3f, -1.0f, -0.2f));
         shader.setVec3("lightColor", glm::vec3(0.8f, 0.9f, 1.0f));
-        shader.setVec3("objectColor", glm::vec3(0.2f, 0.7f, 0.9f));
+        shader.setVec3("objectColor", glm::vec3(0.275f, 0.318f, 0.420f));
         shader.setVec3("viewPos", cameraPosition);
 
-        shader.setFloat("ambientStrength", 0.2f);
+        shader.setFloat("ambientStrength", 0.5f);
         shader.setFloat("specularStrength", 0.5f);
         shader.setFloat("shininess", 32.0f);
 
@@ -198,6 +200,8 @@ int main() {
         for (Platform& platform : platforms) platform.render(shader, wireframe,view, projection);
 
         // Speed effect
+        glDisable(GL_DEPTH_TEST);
+
         speedShader.use();
 
         speedShader.setFloat("speed", speedRatio);
@@ -206,6 +210,8 @@ int main() {
         glBindVertexArray(quadVAO);
         glDrawArrays(GL_TRIANGLES, 0, 6);
         glBindVertexArray(0);
+
+        glEnable(GL_DEPTH_TEST);
 
         glfwSwapBuffers(window);
         glfwPollEvents();
