@@ -9,7 +9,6 @@ Player::Player(glm::vec3 position)
     width(0.8f),
     height(1.8f),
     depth(0.8f),
-    movementSpeed(8.0f),
     jumpStrength(8.0f),
     gravity(20.0f),
     acceleration(20.0f),
@@ -53,13 +52,13 @@ void Player::update(GLFWwindow* window, float deltaTime) {
         }
     }
 
-    // Limit horizonatl speed
+    // Limit horizontal speed
     glm::vec2 horizontalVelocity(velocity.x, velocity.z);
 
     float speed = glm::length(horizontalVelocity);
 
     if (speed > maxSpeed) {
-        horizontalVelocity = glm::normalize(horizontalVelocity);
+        horizontalVelocity = glm::normalize(horizontalVelocity) * maxSpeed;
 
         velocity.x = horizontalVelocity.x;
         velocity.z = horizontalVelocity.y;

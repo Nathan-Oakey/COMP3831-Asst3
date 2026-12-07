@@ -8,8 +8,10 @@
 #include "world/terrain.h"
 #include "world/platform/platform.h"
 #include "player/camera.h"
+#include "player/player.h"
 
 #include <iostream>
+#include <vector>
 
 using namespace std;
 
@@ -70,6 +72,8 @@ int main() {
 
     Camera camera(glm::vec3(0.0f, 8.0f, 15.0f));
 
+    Player player(glm::vec3(0.0f, 0.0f, 15.0f));
+
     vector<Platform> platforms;
 
     platforms.emplace_back(glm::vec3(0.0f, 1.0f, -5.0f), 5.0f, 5.0f, 0.5f);
@@ -113,7 +117,16 @@ int main() {
         deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
 
-        camera.processKeyboard(window, deltaTime);
+        player.update(window, deltaTime);
+
+        static float speedTimer = 0.0f;
+
+        speedTimer += deltaTime;
+
+        if (speedTimer >= 0.1f) {
+            cout << "Speed: " << player.getSpeed() << "\n";
+            speedTimer = 0.0f;
+        }
 
         terrain.render(shader, wireframe, view, projection);
 

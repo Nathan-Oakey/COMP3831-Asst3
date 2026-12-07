@@ -26,7 +26,6 @@ private:
     float height;
     float depth;
 
-    float movementSpeed;
     float jumpStrength; 
     float gravity;
 
