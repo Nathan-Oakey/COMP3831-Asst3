@@ -58,7 +58,45 @@ int main() {
     glfwGetFramebufferSize(window, &width, &height);
     glViewport(0, 0, width, height);
 
-    // Create shader program
+    // Streak effect setup
+    float quadVertices[] = {
+        -1.0f, -1.0f,
+        1.0f, -1.0f,
+        1.0f,  1.0f,
+        -1.0f, -1.0f,
+        1.0f,  1.0f,
+        -1.0f,  1.0f
+    };
+
+    unsigned int quadVAO, quadVBO;
+
+    glGenVertexArrays(1, &quadVAO);
+    glGenBuffers(1, &quadVBO);
+
+    glBindVertexArray(quadVAO);
+
+    glBindBuffer(GL_ARRAY_BUFFER, quadVBO);
+    glBufferData(
+        GL_ARRAY_BUFFER,
+        sizeof(quadVertices),
+        quadVertices,
+        GL_STATIC_DRAW
+    );
+
+    glVertexAttribPointer(
+        0, 
+        2, 
+        GL_FLOAT, 
+        GL_FALSE,
+        2 * sizeof(float),
+        (void*)0
+    );
+    glEnableVertexAttribArray(0);
+
+
+    glBindVertexArray(0);
+
+    // Create shader programs
     Shader shader(
         "shaders/basic.vert",
         "shaders/basic.frag"
@@ -67,6 +105,11 @@ int main() {
     Shader wireframe(
         "shaders/basic.vert",
         "shaders/wireframe.frag"
+    );
+
+    Shader speedShader(
+        "shaders/speed.vert",
+        "shaders/speed.frag"
     );
 
     Terrain terrain;
@@ -148,9 +191,21 @@ int main() {
 
         speedTimer += deltaTime;
 
+        // render terrain
         terrain.render(shader, wireframe, view, projection);
 
+        // render platforms
         for (Platform& platform : platforms) platform.render(shader, wireframe,view, projection);
+
+        // Speed effect
+        speedShader.use();
+
+        speedShader.setFloat("speed", speedRatio);
+        speedShader.setFloat("time", currentFrame);
+
+        glBindVertexArray(quadVAO);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
+        glBindVertexArray(0);
 
         glfwSwapBuffers(window);
         glfwPollEvents();
