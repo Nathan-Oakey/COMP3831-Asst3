@@ -102,6 +102,17 @@ int main() {
             continue;
         }
 
+        float currentFrame = static_cast<float>(glfwGetTime());
+
+        deltaTime = currentFrame - lastFrame;
+        lastFrame = currentFrame;
+
+        player.update(window, deltaTime);
+
+        glm::vec3 cameraPosition = player.getPosition() + glm::vec3(0.0f, player.getHeight() * 0.9f, 0.0f);
+
+        camera.setPosition(cameraPosition);
+
         // Camera View Matrix
         glm::mat4 view = camera.getViewMatrix();
 
@@ -111,13 +122,6 @@ int main() {
             0.1f,
             100.0f
         );
-
-        float currentFrame = static_cast<float>(glfwGetTime());
-
-        deltaTime = currentFrame - lastFrame;
-        lastFrame = currentFrame;
-
-        player.update(window, deltaTime);
 
         static float speedTimer = 0.0f;
 

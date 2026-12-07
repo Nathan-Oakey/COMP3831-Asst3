@@ -77,3 +77,7 @@ void Camera::updateCameraVectors() {
     right = glm::normalize(glm::cross(front, worldUp));
     up = glm::normalize(glm::cross(right, front));
 }
+
+void Camera::setPosition(glm::vec3 position) {
+    this->position = position; 
+}

@@ -20,6 +20,8 @@ public:
     // Process mouse movement
     void processMouseMovement(double xpos, double ypos);
 
+    void setPosition(glm::vec3 position);
+
 private:
     // Camera position and orientation
     glm::vec3 position;
