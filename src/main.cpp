@@ -12,6 +12,7 @@
 
 #include <iostream>
 #include <vector>
+#include <cmath>
 
 using namespace std;
 
@@ -78,7 +79,7 @@ int main() {
 
     platforms.emplace_back(glm::vec3(0.0f, 1.0f, -5.0f), 5.0f, 5.0f, 0.5f);
     platforms.emplace_back(glm::vec3(3.0f, 2.0f, -12.0f), 4.0f, 4.0f, 0.5f);
-    platforms.emplace_back(glm::vec3(-2.0f, 3.5f, -19.0f), 3.0f, 3.0f, 0.5f);
+    platforms.emplace_back(glm::vec3(-2.0f, 3.0f, -19.0f), 3.0f, 3.0f, 0.5f);
 
     glfwSetWindowUserPointer(window, &camera);
 
@@ -88,6 +89,8 @@ int main() {
 
     float deltaTime = 0.0f;
     float lastFrame = 0.0f;
+
+    float currentFOV = 45.0f;
 
     while (!glfwWindowShouldClose(window)) {
         // Clear screen
@@ -109,6 +112,13 @@ int main() {
 
         player.update(window, deltaTime, camera.getForward(), camera.getRight(), terrain, platforms);
 
+        float speedRatio = glm::clamp(player.getSpeed() / player.getMaxSpeed(), 0.0f, 1.0f);
+
+        float targetFOV = glm::mix(45.0f, 65.0f, speedRatio);
+        float FOVSmoothing = 5.0f;
+
+        currentFOV += (targetFOV - currentFOV) * (1.0f - exp(-FOVSmoothing * deltaTime));
+
         glm::vec3 cameraPosition = player.getPosition() + glm::vec3(0.0f, player.getHeight() * 0.9f, 0.0f);
 
         shader.use();
@@ -128,7 +138,7 @@ int main() {
         glm::mat4 view = camera.getViewMatrix();
 
         glm::mat4 projection = glm::perspective(
-            glm::radians(45.0f),
+            glm::radians(currentFOV),
             static_cast<float>(width) / height,
             0.1f,
             100.0f

@@ -12,7 +12,7 @@ Player::Player(glm::vec3 position)
     jumpStrength(8.0f),
     gravity(20.0f),
     acceleration(20.0f),
-    friction(30.0f),
+    friction(40.0f),
     maxSpeed(12.0f),
     grounded(false) 
 {
@@ -131,6 +131,7 @@ void Player::update(
     }
 }
 
+// Getters
 glm::vec3 Player::getPosition() const {
     return position;
 }
@@ -141,4 +142,8 @@ float Player::getHeight() const {
 
 float Player::getSpeed() const {
     return glm::length(glm::vec2(velocity.x, velocity.z));
+}
+
+float Player::getMaxSpeed() const {
+    return maxSpeed;
 }

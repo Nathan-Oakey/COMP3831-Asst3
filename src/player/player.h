@@ -27,6 +27,8 @@ public:
 
     float getSpeed() const;
 
+    float getMaxSpeed() const;
+
 private:
     glm::vec3 position;
     glm::vec3 velocity;
