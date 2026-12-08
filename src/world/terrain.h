@@ -1,5 +1,7 @@
 #pragma once
 
+#include <memory>
+
 #include "graphics/mesh.h"
 #include "graphics/shader.h"
 
