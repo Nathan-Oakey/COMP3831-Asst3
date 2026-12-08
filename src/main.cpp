@@ -152,7 +152,7 @@ int main() {
         deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
 
-        player.update(window, deltaTime, camera.getForward(), camera.getRight(), terrain, level.getPlatforms());
+        player.update(window, deltaTime, camera.getForward(), camera.getRight(), camera.getLookDirection(), terrain, level.getPlatforms());
 
         float speedRatio = glm::clamp(player.getSpeed() / player.getMaxSpeed(), 0.0f, 1.0f);
 
@@ -203,6 +203,7 @@ int main() {
 
         speedShader.setFloat("speed", speedRatio);
         speedShader.setFloat("time", currentFrame);
+        speedShader.setFloat("isDashing", player.getIsDashing() ? 1.0f : 0.0f);
 
         glBindVertexArray(quadVAO);
         glDrawArrays(GL_TRIANGLES, 0, 6);

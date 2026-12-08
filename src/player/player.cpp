@@ -14,7 +14,12 @@ Player::Player(glm::vec3 position)
     acceleration(20.0f),
     friction(40.0f),
     maxSpeed(12.0f),
-    grounded(false) 
+    grounded(false),
+    isDashing(false),
+    dashKeyWasPressed(false),
+    dashTimer(0.0f),
+    dashSpeed(30.0f),
+    dashCooldown(0.0f)
 {
 }
 
@@ -23,18 +28,26 @@ void Player::update(
     float deltaTime,
     glm::vec3 cameraForward,
     glm::vec3 cameraRight,
+    glm::vec3 cameraLookDirection,
     const Terrain& terrain,
     const std::vector<Platform>& platforms
 ) {
     glm::vec3 movement(0.0f);
 
+    // Update dash cooldown
+    dashCooldown = std::max(0.0f, dashCooldown - deltaTime);
+
+    // Detect new dash key press
+    bool dashKeyDown = glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS;
+
+    if (dashKeyDown && !dashKeyWasPressed) startDash(cameraLookDirection);
+
+    dashKeyWasPressed = dashKeyDown;
+
     // Horizontal movement
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) movement.z -= 1.0f;
-
     if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) movement.z += 1.0f;
-
     if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) movement.x -= 1.0f;
-
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) movement.x += 1.0f;
 
     // Jump 
@@ -42,7 +55,6 @@ void Player::update(
         velocity.y = jumpStrength;
         grounded = false;
     }
-
 
     // Convert input into camera-relative movement
     if (glm::length(movement) > 0.0f) {
@@ -67,16 +79,18 @@ void Player::update(
         }
     }
 
-    // Limit horizontal speed
-    glm::vec2 horizontalVelocity(velocity.x, velocity.z);
+    // Limit horizontal speed if not dashing
+    if (!isDashing) {
+        glm::vec2 horizontalVelocity(velocity.x, velocity.z);
 
-    float speed = glm::length(horizontalVelocity);
+        float speed = glm::length(horizontalVelocity);
 
-    if (speed > maxSpeed) {
-        horizontalVelocity = glm::normalize(horizontalVelocity) * maxSpeed;
+        if (speed > maxSpeed) {
+            horizontalVelocity = glm::normalize(horizontalVelocity) * maxSpeed;
 
-        velocity.x = horizontalVelocity.x;
-        velocity.z = horizontalVelocity.y;
+            velocity.x = horizontalVelocity.x;
+            velocity.z = horizontalVelocity.y;
+        }
     }
 
     // Apply horizontal movement
@@ -129,6 +143,35 @@ void Player::update(
             }
         }
     }
+
+    if (grounded) {
+        dashCooldown = 0.0f;
+    }
+
+    // Update dash duration
+    if (isDashing) {
+        dashTimer -= deltaTime;
+
+        if (dashTimer <= 0.0f) {
+            isDashing = false;
+        }
+    }
+}
+
+void Player::startDash(glm::vec3 cameraDirection) {
+    if (isDashing || dashCooldown > 0.0f) return;
+    
+    isDashing = true;
+    dashTimer = 0.2f;
+    dashCooldown = 1.0f;
+
+    dashDirection = glm::normalize(cameraDirection);
+    velocity = dashDirection * dashSpeed;
+
+    // Limit vertical dash velocity
+    velocity.y = glm::clamp(velocity.y, -8.0f, 8.0f);
+
+    grounded = false;
 }
 
 // Getters
@@ -146,4 +189,8 @@ float Player::getSpeed() const {
 
 float Player::getMaxSpeed() const {
     return maxSpeed;
+}
+
+bool Player::getIsDashing() const {
+    return isDashing;
 }

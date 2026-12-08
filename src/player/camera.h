@@ -24,6 +24,7 @@ public:
 
     glm::vec3 getForward() const;
     glm::vec3 getRight() const;
+    glm::vec3 getLookDirection() const;
 
 private:
     // Camera position and orientation

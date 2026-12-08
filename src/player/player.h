@@ -17,17 +17,18 @@ public:
         float deltaTime,
         glm::vec3 cameraForward,
         glm::vec3 cameraRight,
+        glm::vec3 cameraLookDirection,
         const Terrain& terrain,
         const std::vector<Platform>& platforms
     );
 
+    void startDash(glm::vec3 cameraForward);
+
     glm::vec3 getPosition() const;
-
     float getHeight() const;
-
     float getSpeed() const;
-
     float getMaxSpeed() const;
+    bool getIsDashing() const;
 
 private:
     glm::vec3 position;
@@ -45,4 +46,12 @@ private:
     float maxSpeed;
 
     bool grounded;
+
+    bool isDashing;
+    bool dashKeyWasPressed;
+    float dashTimer;
+    float dashCooldown;
+    float dashSpeed;
+    glm::vec3 dashDirection;
+
 };

@@ -90,3 +90,7 @@ glm::vec3 Camera::getForward() const {
 glm::vec3 Camera::getRight() const {
     return glm::normalize(glm::cross(getForward(), worldUp));
 }
+
+glm::vec3 Camera::getLookDirection() const {
+    return front;
+}
