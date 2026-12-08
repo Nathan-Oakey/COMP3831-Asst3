@@ -46,7 +46,7 @@ void main() {
     float streak = 1.0 - smoothstep(streakWidth, streakWidth + 0.012, angularDistance);
 
     // Animate streak segments outward from the center
-    float animationSpeed = 0.5 + speed * 2.0;
+    float animationSpeed = 0.5 + speed * 2.0 + isDashing * 3.0;
 
     float radialPosition = fract(distanceFromCenter * 6.0 - time * animationSpeed + hash(streakID + 50.0));
 
