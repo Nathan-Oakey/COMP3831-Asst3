@@ -17,7 +17,7 @@ uniform float shininess;
 
 
 void main() {
-    // Normalize the model
+    // Normalize the surface normal
     vec3 norm = normalize(Normal);
 
     // Direction toward the light source

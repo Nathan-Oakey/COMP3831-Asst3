@@ -10,7 +10,7 @@ Mesh::Mesh(const std::vector<glm::vec3>& vertices, const std::vector<glm::vec3>&
         throw std::invalid_argument("Vertex and normal counts must match");
     }
 
-    // Generate the VAO and VBO
+    // Generate the vertex array object and buffers for positions and normals
     glGenVertexArrays(1, &VAO);
     glGenBuffers(1, &VBO);
     glGenBuffers(1, &NBO);
@@ -27,7 +27,7 @@ Mesh::Mesh(const std::vector<glm::vec3>& vertices, const std::vector<glm::vec3>&
         GL_STATIC_DRAW
     );
 
-    // Describe the vertex format
+    // Configure the vertex attribute for positions
     glVertexAttribPointer(
         0, 
         3, 
@@ -49,6 +49,8 @@ Mesh::Mesh(const std::vector<glm::vec3>& vertices, const std::vector<glm::vec3>&
         GL_STATIC_DRAW
     );
 
+
+    // Configure the vertex attribute for normals
     glVertexAttribPointer(
         1,
         3,
@@ -60,7 +62,7 @@ Mesh::Mesh(const std::vector<glm::vec3>& vertices, const std::vector<glm::vec3>&
 
     glEnableVertexAttribArray(1);
 
-    // Unbind 
+    // Unbind the VAO after configuring the vertex attributes
     glBindVertexArray(0);
 }
 

@@ -19,6 +19,7 @@ glm::mat4 Camera::getViewMatrix() const {
 }
 
 void Camera::processKeyboard(GLFWwindow* window, float deltaTime) {
+    // Scale movement by frame time for consistent movement speed
     float velocity = movementSpeed * deltaTime;
 
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) {
@@ -39,6 +40,7 @@ void Camera::processKeyboard(GLFWwindow* window, float deltaTime) {
 }
 
 void Camera::processMouseMovement(double xpos, double ypos) {
+    // Initialize the previous mouse position on the first update
     if (firstMouse) {
         lastX = xpos;
         lastY = ypos;
@@ -46,6 +48,7 @@ void Camera::processMouseMovement(double xpos, double ypos) {
         return;
     }
 
+    // Calculate mouse movement since the previous frame
     double xOffset = xpos - lastX;
     double yOffset = lastY - ypos;
 
@@ -66,6 +69,7 @@ void Camera::processMouseMovement(double xpos, double ypos) {
 }
 
 void Camera::updateCameraVectors() {
+    // Calculate the camera's forward direction from yaw and pitch
     glm::vec3 direction;
 
     direction.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));
@@ -74,6 +78,7 @@ void Camera::updateCameraVectors() {
 
     front = glm::normalize(direction);
 
+    // Calculate the camera's right and up directions
     right = glm::normalize(glm::cross(front, worldUp));
     up = glm::normalize(glm::cross(right, front));
 }
@@ -82,11 +87,13 @@ void Camera::setPosition(glm::vec3 position) {
     this->position = position; 
 }
 
+// Return the camera's forward direction projected onto the horizontal plane
 glm::vec3 Camera::getForward() const {
     glm::vec3 direction(front.x, 0.0f, front.z);
     return glm::normalize(direction);
 }
 
+// Calculate the horizontal right direction relative to the camera
 glm::vec3 Camera::getRight() const {
     return glm::normalize(glm::cross(getForward(), worldUp));
 }

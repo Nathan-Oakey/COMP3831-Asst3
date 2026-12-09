@@ -56,7 +56,7 @@ void Player::update(
         grounded = false;
     }
 
-    // Convert input into camera-relative movement
+    // Convert normalized input into camera-relative movement
     if (glm::length(movement) > 0.0f) {
         movement = glm::normalize(movement);
 
@@ -64,7 +64,7 @@ void Player::update(
 
         velocity += direction * acceleration * deltaTime;
     } else {
-        // Apply friction when no movement keys are pressed
+        // Apply friction to gradually reduce horizontal velocity
         glm::vec2 horizontalVelocity(velocity.x, velocity.z);
 
         float speed = glm::length(horizontalVelocity);
@@ -97,10 +97,10 @@ void Player::update(
     position.x += velocity.x * deltaTime;
     position.z += velocity.z * deltaTime;
 
-    // Save previous vertical position
+    // Store the previous vertical position for platform collision detection
     float previousY = position.y;
 
-    // Apply gravity
+    // Apply gravity while airborne
     if (!grounded) {
         velocity.y -= gravity * deltaTime;
     }
@@ -108,10 +108,10 @@ void Player::update(
     // Apply vertical movement
     position.y += velocity.y * deltaTime;
 
-    // Assume player is airborn until collision is found
+    // Assume player is airborne until a collision is detected
     grounded = false;
 
-    // Terrain collision
+    // Check whether the player's feet have reached the terrain surface
     float groundHeight = terrain.getHeightAt(position.x, position.z);
 
     if (position.y <= groundHeight) {
@@ -120,16 +120,19 @@ void Player::update(
         grounded = true;
     }
 
-    // Platform collision
+    /// Only check platform collisions while descending or stationary
     if (velocity.y <= 0.0f) {
         for (const Platform& platform : platforms) {
             glm::vec3 platformPosition = platform.getPosition();
 
+            // Calculate the height of the platform's top surface
             float platformTop = platformPosition.y + platform.getHeight() / 2.0f;
 
+            // Check whether the player's bounding box overlaps the platform horizontally
             bool overlapsX = position.x + width / 2.0f > platformPosition.x - platform.getWidth() / 2.0f
                           && position.x - width / 2.0f < platformPosition.x + platform.getWidth() / 2.0f;
 
+            // Check whether the player crossed the platform's top surface this frame
             bool overlapsZ = position.z + depth / 2.0f > platformPosition.z - platform.getDepth() / 2.0f
                           && position.z - depth / 2.0f < platformPosition.z + platform.getDepth() / 2.0f;
 
@@ -144,6 +147,7 @@ void Player::update(
         }
     }
 
+    // Reset the dash cooldown when the player lands
     if (grounded) {
         dashCooldown = 0.0f;
     }
@@ -165,10 +169,11 @@ void Player::startDash(glm::vec3 cameraDirection) {
     dashTimer = 0.2f;
     dashCooldown = 1.0f;
 
+    // Set dash direction based on where the camera is looking
     dashDirection = glm::normalize(cameraDirection);
     velocity = dashDirection * dashSpeed;
 
-    // Limit vertical dash velocity
+    // Clamp vertical velocity to prevent excessive upward or downward movement
     velocity.y = glm::clamp(velocity.y, -8.0f, 8.0f);
 
     grounded = false;

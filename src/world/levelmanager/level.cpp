@@ -5,7 +5,7 @@ Level::Level() {
 }
 
 void Level::generatePlatforms() {
-    // List of platforms in level
+    // Define the positions and dimensions of the level's platforms
     platforms.emplace_back(glm::vec3(0.0f, 1.0f, -5.0f), 5.0f, 5.0f, 0.5f);
     platforms.emplace_back(glm::vec3(3.0f, 2.0f, -12.0f), 4.0f, 4.0f, 0.5f);
     platforms.emplace_back(glm::vec3(-2.0f, 3.0f, -19.0f), 3.0f, 3.0f, 0.5f);
@@ -27,12 +27,14 @@ void Level::generatePlatforms() {
     platforms.emplace_back(glm::vec3(0.0f, 4.0f, -58.0f), 6.0f, 5.0f, 0.5f);
 }
 
+// Render each platform using the solid and wireframe shaders
 void Level::render(const Shader& shader, const Shader& wireframe, const glm::mat4& view,const glm::mat4& projection) const {
     for (const Platform& platform : platforms) {
         platform.render(shader, wireframe, view, projection);
     }
 }
 
+// Getter
 const std::vector<Platform>& Level::getPlatforms() const {
     return platforms;
 }

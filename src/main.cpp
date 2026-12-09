@@ -26,6 +26,7 @@ void mouseCallback(GLFWwindow* window, double xpos, double ypos) {
 }
 
 int main() {
+    // Create the application window and make its OpenGL context current
     if (!glfwInit()) {
         cerr << "Failed to initialize GLFW\n";
         return -1;
@@ -36,7 +37,8 @@ int main() {
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
 
-    GLFWwindow *window = glfwCreateWindow(1280, 720, "OpenGL Test Program", nullptr, nullptr);
+    // Load OpenGL function pointers using GLAD
+    GLFWwindow *window = glfwCreateWindow(1280, 720, "OpenGLParkour", nullptr, nullptr);
 
     if (!window) {
         cerr << "Failed to create window\n";
@@ -46,6 +48,7 @@ int main() {
 
     glfwMakeContextCurrent(window);
 
+    // Enable depth testing and alpha blending
     if (!gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress))) {
         cerr << "Failed to initialize GLAD\n";
         glfwDestroyWindow(window);
@@ -62,7 +65,7 @@ int main() {
     glfwGetFramebufferSize(window, &width, &height);
     glViewport(0, 0, width, height);
 
-    // Streak effect setup
+    // Set up a fullscreen quad for the screen-space speed effect
     float quadVertices[] = {
         -1.0f, -1.0f,
         1.0f, -1.0f,
@@ -115,6 +118,7 @@ int main() {
         "shaders/speed.frag"
     );
 
+    // Initialize the terrain, camera, player, and level
     Terrain terrain;
 
     Camera camera(glm::vec3(0.0f, 8.0f, 15.0f));
@@ -125,6 +129,7 @@ int main() {
 
     glfwSetWindowUserPointer(window, &camera);
 
+    // Connect mouse movement to the camera and capture the cursor
     glfwSetCursorPosCallback(window, mouseCallback);
 
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
@@ -139,7 +144,7 @@ int main() {
         glClearColor(0.025f, 0.025f, 0.06f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        // Perspective Projection
+        // Update the viewport dimensions and calculate frame time
         glfwGetFramebufferSize(window, &width, &height);
 
         if (height == 0) {
@@ -152,17 +157,22 @@ int main() {
         deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
 
+        // Update player movement, physics, and collision detection
         player.update(window, deltaTime, camera.getForward(), camera.getRight(), camera.getLookDirection(), terrain, level.getPlatforms());
 
+        // Adjust the camera's field of view based on player speed
         float speedRatio = glm::clamp(player.getSpeed() / player.getMaxSpeed(), 0.0f, 1.0f);
 
         float targetFOV = glm::mix(45.0f, 65.0f, speedRatio);
         float FOVSmoothing = 5.0f;
 
+        // Smoothly interpolate toward the target field of view
         currentFOV += (targetFOV - currentFOV) * (1.0f - exp(-FOVSmoothing * deltaTime));
 
+        // Position the camera near the player's head
         glm::vec3 cameraPosition = player.getPosition() + glm::vec3(0.0f, player.getHeight() * 0.9f, 0.0f);
 
+        // Configure the directional lighting and material properties
         shader.use();
 
         shader.setVec3("lightDirection", glm::vec3(-0.3f, -1.0f, -0.2f));
@@ -176,7 +186,7 @@ int main() {
 
         camera.setPosition(cameraPosition);
 
-        // Camera View Matrix
+        // Calculate the camera view and perspective projection matrices
         glm::mat4 view = camera.getViewMatrix();
 
         glm::mat4 projection = glm::perspective(
@@ -190,17 +200,18 @@ int main() {
 
         speedTimer += deltaTime;
 
-        // render terrain
+        // Render the procedural terrain
         terrain.render(shader, wireframe, view, projection);
 
-        // render level
+        // Render the level's platforms
         level.render(shader, wireframe, view, projection);
 
-        // Speed effect
+        // Render the screen-space speed effect
         glDisable(GL_DEPTH_TEST);
 
         speedShader.use();
 
+        // Pass movement information to the speed effect shader
         speedShader.setFloat("speed", speedRatio);
         speedShader.setFloat("time", currentFrame);
         speedShader.setFloat("isDashing", player.getIsDashing() ? 1.0f : 0.0f);
@@ -209,6 +220,7 @@ int main() {
         glDrawArrays(GL_TRIANGLES, 0, 6);
         glBindVertexArray(0);
 
+        // Restore depth testing for subsequent rendering
         glEnable(GL_DEPTH_TEST);
 
         glfwSwapBuffers(window);

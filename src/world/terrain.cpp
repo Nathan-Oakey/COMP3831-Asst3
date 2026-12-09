@@ -6,11 +6,12 @@
 
 namespace {
 
-    // Smooth interpolation curve
+    // Quintic interpolation curve used to smooth transitions between grid points
     float fade(float t) {
         return t * t * t * (t * (t * 6.0f - 15.0f) + 10.0f);
     }
 
+    // Linearly interpolate between two values
     float lerp(float a, float b, float t) {
         return a + t * (b - a);
     }
@@ -46,6 +47,7 @@ namespace {
         int x1 = x0 + 1;
         int z1 = z0 + 1;
 
+        // Calculate the displacement from the lower-left grid corner
         float dx = x - x0;
         float dz = z - z0;
 
@@ -54,6 +56,7 @@ namespace {
         float n01 = glm::dot(gradient(x0, z1), glm::vec2(dx, dz - 1));
         float n11 = glm::dot(gradient(x1, z1), glm::vec2(dx - 1, dz - 1));
 
+        // Smoothly interpolate between the four corner contributions
         float u = fade(dx);
         float v = fade(dz);
 
@@ -78,10 +81,12 @@ namespace {
 
             maxAmplitude += amplitude;
 
+            // Increase frequency and decrease amplitude for each octave
             amplitude *= 0.5f;
             frequency *= 2.0f;
         }
 
+        // Normalize the accumulated noise by the total amplitude
         return total / maxAmplitude;
     }
 
@@ -89,9 +94,11 @@ namespace {
         constexpr float noiseScale = 0.04f;
         constexpr float heightScale = 5.0f;
 
+        // Convert normalized noise into the terrain's vertical height
         return fbm(x * noiseScale, z * noiseScale) * heightScale;
     }
 
+    // Estimate the terrain surface normal using neighbouring height samples
     glm::vec3 terrainNormal(float x, float z) {
         constexpr float epsilon = 0.01f;
 
@@ -122,7 +129,7 @@ void Terrain::generateTerrain() {
     std::vector<glm::vec3> vertices;
     std::vector<glm::vec3> normals;
 
-    // Each cell contains two trianges (or six vertices)
+    // Each cell contains two triangles (or six vertices)
     const float cellWidth = width / resolution;
     const float cellDepth = depth / resolution;
 
@@ -167,10 +174,12 @@ void Terrain::generateTerrain() {
         }
     }
 
+    // Create the mesh from the generated vertices and normals
     mesh = std::make_unique<Mesh>(vertices, normals);
 }
 
 void Terrain::render(const Shader& shader, const Shader& wireframe, const glm::mat4& view, const glm::mat4& projection) {
+    // Render the filled terrain surface
     shader.use();
 
     glm::mat4 model(1.0f);
@@ -181,21 +190,25 @@ void Terrain::render(const Shader& shader, const Shader& wireframe, const glm::m
 
     mesh->draw();
 
+    // Overlay the terrain with a wireframe    
     wireframe.use();
     wireframe.setMat4("model", model);
     wireframe.setMat4("view", view);
     wireframe.setMat4("projection", projection);
 
+    // Offset wireframe fragments to prevent z-fighting
     glEnable(GL_POLYGON_OFFSET_LINE);
     glPolygonOffset(-1.0f, -1.0f);
 
     glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
     mesh->draw();
 
+    // Restore OpenGL rendering state
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
     glDisable(GL_POLYGON_OFFSET_LINE);
 }
 
+// Getter
 float Terrain::getHeightAt(float x, float z) const {
     return terrainHeight(x, z);
 }

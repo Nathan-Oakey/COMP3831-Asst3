@@ -9,7 +9,7 @@ Platform::Platform(glm::vec3 position, float width, float depth, float height)
     depth(depth), 
     height(height) {
     
-    // Unit cube
+    // Define a unit cube centred at the origin, with two triangles per face
     std::vector<glm::vec3> vertices = {
         // Front face
         {-0.5f, -0.5f,  0.5f},
@@ -66,6 +66,7 @@ Platform::Platform(glm::vec3 position, float width, float depth, float height)
         {-0.5f, -0.5f,  0.5f}
     };
 
+    // Assign a constant outward-facing normal to each vertex of each face
     std::vector<glm::vec3> normals;
 
     // Front face
@@ -90,7 +91,7 @@ Platform::Platform(glm::vec3 position, float width, float depth, float height)
 }
 
 void Platform::render(const Shader& shader, const Shader& wireframe, const glm::mat4& view, const glm::mat4& projection) const {
-    // Position and scale the unit cube
+    // Construct the model matrix to position and scale the unit cube
     glm::mat4 model(1.0f);
 
     model = glm::translate(model, position);
@@ -106,7 +107,7 @@ void Platform::render(const Shader& shader, const Shader& wireframe, const glm::
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
     mesh->draw();
 
-    // Draw black wireframe
+    // Overlay the platform with a wireframe outline
     wireframe.use();
 
     wireframe.setMat4("model", model);
@@ -125,6 +126,7 @@ void Platform::render(const Shader& shader, const Shader& wireframe, const glm::
 
 }
 
+// Getters
 glm::vec3 Platform::getPosition() const {
     return position;
 }
@@ -141,6 +143,7 @@ float Platform::getDepth() const {
     return depth;
 }
 
+// Check whether a point lies within the platform's horizontal bounds
 bool Platform::containsHorizontal(float x, float z) const {
     return x >= position.x - width / 2.0f
         && x <= position.x + width / 2.0f

@@ -20,7 +20,7 @@ void main() {
     float distanceFromCenter = length(centered);
     float angle = atan(centered.y, centered.x);
 
-    // Convert the angle into a value between 0 and 1
+    // Normalize the angle into a range between 0 and 1
     float angle01 = angle / 6.28318 + 0.5;
 
     // Divide the screen into angular sections
@@ -38,7 +38,7 @@ void main() {
     // Some sections don't have a streak at all
     float visibility = step(0.22, hash(streakID + 30.0));
 
-    // Distance from the center of this streak
+    // Angilar Distance from the streak's center postion
     float angularDistance = abs(localAngle - randomOffset);
 
     float streakWidth = mix(0.008, 0.018, hash(streakID + 40.0));

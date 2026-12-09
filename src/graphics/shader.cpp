@@ -12,11 +12,11 @@ Shader::Shader(const char* vertexPath, const char* fragmentPath) {
     string vertexCode = loadFile(vertexPath);
     string fragmentCode = loadFile(fragmentPath);
 
-    // Compile individual shaders
+    // Compile the vertex and fragment shaders
     unsigned int vertex = compileShader(vertexCode.c_str(), GL_VERTEX_SHADER);
     unsigned int fragment = compileShader(fragmentCode.c_str(), GL_FRAGMENT_SHADER);
 
-    // Create shader program
+    // Create and link the shader program
     ID = glCreateProgram();
 
     glAttachShader(ID, vertex);
@@ -48,6 +48,7 @@ string Shader::loadFile(const char* path) {
         return "";
     }
 
+    // Read the entire file into a string
     stringstream buffer;
     buffer << file.rdbuf();
 
@@ -57,6 +58,7 @@ string Shader::loadFile(const char* path) {
 unsigned int Shader::compileShader(const char* source, GLenum type) {
     unsigned int shader = glCreateShader(type);
 
+    // Compile the shader source
     glShaderSource(shader, 1, &source, nullptr);
     glCompileShader(shader);
 
@@ -77,6 +79,7 @@ void Shader::use() const {
     glUseProgram(ID);
 }
 
+// Set shader uniforms
 void Shader::setMat4(const string& name, const glm::mat4& mat) const {
     glUniformMatrix4fv(
         glGetUniformLocation(ID, name.c_str()),
